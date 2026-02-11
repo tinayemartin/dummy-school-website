@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+:root {
+  --brand-green: #0f5f3a;
+  --brand-yellow: #f2c400;
+}
+@keyframes kenburnsZoom {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.12) translate3d(-1.5%, -1.5%, 0);
+  }
+}
+
+.animate-kenburns {
+  animation: kenburnsZoom 8s ease-in-out forwards;
+}
+
+/* Cloister Black (placed in /public/fonts/CloisterBlack.ttf) */
+@font-face {
+  font-family: "Cloister Black";
+  src: url("/fonts/CloisterBlack.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+.font-cloister {
+  font-family: "Cloister Black", "Old English Text MT", serif;
+  letter-spacing: 0.04em;
+}

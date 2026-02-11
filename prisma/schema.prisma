@@ -1,0 +1,191 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  SUPERVISOR
+  TEACHER
+  STUDENT
+}
+
+enum Subject {
+  MATHEMATICS
+  ENGLISH_LANGUAGE
+  INDIGENOUS_LANGUAGE
+  SCIENCE_AND_TECHNOLOGY
+  SOCIAL_SCIENCE
+  PHYSICAL_EDUCATION_AND_ARTS
+}
+
+enum ContactMessageStatus {
+  NEW
+  READ
+  ARCHIVED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  username     String   @unique
+  passwordHash String
+  role         Role
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  student    Student?
+  teacher    Teacher?
+  supervisor Supervisor?
+
+  news          News[]          @relation("NewsCreatedBy")
+  announcements Announcement[] @relation("AnnouncementsCreatedBy")
+}
+
+model Class {
+  id        String   @id @default(uuid())
+  grade     Int
+  name      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  students  Student[]
+  teachers  Teacher[]
+}
+
+model Student {
+  id        String   @id @default(uuid())
+  studentId String   @unique
+  uniqueId  String   @unique
+  firstName String
+  lastName  String
+  grade     Int
+
+  homeAddressLine1 String
+  homeAddressLine2 String?
+  cityOrVillage    String
+  district         String
+  province         String
+
+  // ✅ nullable so admin can UNASSIGN
+  classId String?
+  class   Class?  @relation(fields: [classId], references: [id], onDelete: SetNull)
+
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  results   ResultRow[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([classId])
+  @@index([grade])
+}
+
+model Teacher {
+  id       String @id @default(uuid())
+  fullName String
+
+  // ✅ nullable so admin can UNASSIGN
+  classId String?
+  class   Class?  @relation(fields: [classId], references: [id], onDelete: SetNull)
+
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([classId])
+}
+
+model Supervisor {
+  id       String @id @default(uuid())
+  fullName String
+
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ResultRow {
+  id        String  @id @default(uuid())
+
+  studentId String
+  student   Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  subject   Subject
+
+  term1 String?
+  term2 String?
+  term3 String?
+
+  term1Position Int?
+  term2Position Int?
+  term3Position Int?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([studentId, subject])
+}
+
+model News {
+  id          String   @id @default(uuid())
+  title       String
+  body        String
+  publishedAt DateTime @default(now())
+
+  createdById String
+  createdBy   User     @relation("NewsCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Announcement {
+  id          String   @id @default(uuid())
+  title       String
+  body        String
+  publishedAt DateTime @default(now())
+
+  createdById String
+  createdBy   User     @relation("AnnouncementsCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model WebsiteStaff {
+  id             String   @id @default(uuid())
+  roleTitle      String
+  name           String
+  qualifications String
+  photoUrl       String
+  orderIndex     Int      @default(0)
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([orderIndex])
+}
+
+model ContactMessage {
+  id        String               @id @default(uuid())
+  name      String
+  email     String
+  phone     String?
+  subject   String
+  message   String
+  status    ContactMessageStatus @default(NEW)
+  createdAt DateTime             @default(now())
+
+  @@index([status])
+  @@index([createdAt])
+}
